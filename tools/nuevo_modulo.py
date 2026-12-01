@@ -23,8 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "docs" / "templates" / "module"
-ARCH = ROOT / "ARCHITECTURE.md"
-TASKS = ROOT / "docs" / "tasks"
+ARCH = ROOT / "docs" / "ARCHITECTURE.md"
+PKG = "b2b_mercyventas"
 
 
 def slugify(name: str) -> str:
@@ -50,7 +50,7 @@ def render(text: str, ctx: dict[str, str]) -> str:
 
 def copy_template(src: Path, dst: Path, ctx: dict[str, str]) -> None:
     if dst.exists():
-        raise SystemExit(f"ya existe: {dst}")
+        raise FileExistsError(f"ya existe: {dst}")
     dst.mkdir(parents=True, exist_ok=True)
     for item in src.rglob("*"):
         rel = item.relative_to(src)
@@ -61,7 +61,7 @@ def copy_template(src: Path, dst: Path, ctx: dict[str, str]) -> None:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         if item.suffix in {".py", ".rs", ".toml", ".md", ".txt", ".yml", ".yaml"}:
-            target.write_text(render(item.read_text(), ctx), encoding="utf-8")
+            target.write_text(render(item.read_text(encoding="utf-8"), ctx), encoding="utf-8")
         else:
             shutil.copy2(item, target)
 
@@ -70,13 +70,11 @@ def update_architecture(name: str) -> None:
     if not ARCH.exists():
         return
     marker = "<!-- modules -->"
-    entry = f"- `{name}`: modulo generado por nuevo-modulo ({dt.date.today().isoformat()}).\n"
+    entry = f"- `{name}` — feature — depende: `kernel`. Generado por nuevo-modulo ({dt.date.today().isoformat()}).\n"
     text = ARCH.read_text(encoding="utf-8")
-    if marker in text:
+    if marker in text and entry not in text:
         text = text.replace(marker, marker + "\n" + entry, 1)
-    else:
-        text += "\n## Modulos\n" + entry
-    ARCH.write_text(text, encoding="utf-8")
+        ARCH.write_text(text, encoding="utf-8")
 
 
 def main() -> int:
@@ -94,7 +92,7 @@ def main() -> int:
 
     stack = detect_stack() if args.stack == "auto" else args.stack
     if stack == "hybrid":
-        stack = "python"  # default to python; bootstrap can override via config
+        stack = "python"
 
     tpl = TEMPLATES / stack
     if not tpl.exists():
@@ -111,38 +109,30 @@ def main() -> int:
     if args.dest:
         dst = Path(args.dest).resolve()
     else:
-        base = ROOT / ("src" if stack == "python" else "crates")
+        base = ROOT / "src" / PKG if stack == "python" else ROOT / "crates"
         dst = base / name
 
-    # Atomic: build in temp then move
     tmp = dst.with_name(dst.name + ".tmp")
     if tmp.exists():
         shutil.rmtree(tmp)
     try:
         copy_template(tpl, tmp, ctx)
-        # tests
-        test_dst = ROOT / "tests" if stack == "python" else dst / "tests"
-        test_tpl = TEMPLATES / stack / "tests"
-        if test_tpl.exists():
-            copy_template(test_tpl, test_dst / name, ctx) if False else None
         tmp.replace(dst)
     except Exception as e:
         shutil.rmtree(tmp, ignore_errors=True)
         print(f"error: {e}", file=sys.stderr)
         return 1
 
-    # root-level test
     tests_dir = ROOT / "tests"
     tests_dir.mkdir(exist_ok=True)
     test_file = tests_dir / f"test_{name}.py"
     if not test_file.exists():
         test_file.write_text(
-            f"from {name}.public import hello\n\n\ndef test_hello() -> None:\n    assert hello() == \"hello from {name}\"\n",
+            f"from {PKG}.{name}.public import health\n\n\ndef test_health() -> None:\n    assert health() == \"{name}-ok\"\n",
             encoding="utf-8",
         )
 
     update_architecture(name)
-
     print(f"modulo creado: {dst}")
     print("siguiente: ejecutar docs-check y humo de importacion")
     return 0

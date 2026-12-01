@@ -1,4 +1,5 @@
-# __MODULE_SLUG__ public interface
+"""Interfaz pública de __MODULE_NAME__."""
 
-def hello() -> str:
-    return "hello from __MODULE_NAME__"
+
+def health() -> str:
+    return "__MODULE_NAME__-ok"

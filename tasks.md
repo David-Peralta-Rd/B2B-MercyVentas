@@ -7,25 +7,21 @@ Cada tarea: menos de 2 horas, toca un solo módulo y como máximo 3 archivos fue
 
 | ID | Hito | Tipo | Nivel | Depende | Módulo | Título | Estado |
 |----|------|------|-------|---------|--------|--------|--------|
-| T01 | 0 | [YO] | 3 | — | — | Activar el esqueleto andante desde la terminal de OpenCode | pendiente |
-| T02 | 0 | [YO] | 3 | T01 | — | Revisar entrypoints, Dockerfiles, cli.py, lockfile y amenazas | pendiente |
+| T01 | 0 | [YO] | 3 | — | kernel | Activar esqueleto andante (health, Docker, smoke, docs-check) | pendiente |
+| T02 | 0 | [YO] | 3 | T01 | kernel | Revisar entrypoints, Dockerfiles, compose, lockfile y amenazas | pendiente |
+| T03 | 1 | [YO] | 3 | T01 | identidad | Modelo de usuarios/roles y autenticación local argon2id | pendiente |
+| T04 | 1 | [DELEGAR] | 2 | T03 | catalogo | CRUD categorías y productos con validación | pendiente |
+| T05 | 1 | [DELEGAR] | 2 | T04 | inventario | Movimientos de stock y snapshot por producto | pendiente |
+| T06 | 1 | [DELEGAR] | 2 | T04,T05 | comercio | Registrar compras y ventas con líneas trazables | pendiente |
+| T07 | 1 | [YO] | 3 | T06 | ganancias | Cálculo de ganancia bruta trazable (COGS/fórmula/fuente) | pendiente |
+| T08 | 1 | [YO] | 3 | T03,T04 | sync_gsheet | Adaptador Google Sheets: pull/push, validación, cuarentena | pendiente |
+| T09 | 1 | [DELEGAR] | 2 | T06,T07 | pronostico | ML sencillo: probabilidad de crecimiento o insuficiente | pendiente |
+| T10 | 1 | [YO] | 2 | T07,T08,T09 | kernel | Integración MVP, reportes básicos y verificación final | pendiente |
 
 Convenciones:
-- Nivel 1 (mecánica): esquemas, CRUD sobre un patrón existente, ajustes de Docker, refactors acotados, documentos de unidad. Modelo económico.
+- Nivel 1 (mecánica): esquemas, CRUD sobre patrón existente, ajustes de Docker, refactors acotados, documentos de unidad. Modelo económico.
 - Nivel 2 (estándar): casos de uso con reglas de negocio, endpoints, vistas. Modelo medio.
 - Nivel 3 (crítica): autenticación, pagos, secretos, migraciones destructivas, permisos, unsafe, concurrencia en Rust, primera función nativa. Siempre [YO] en el núcleo.
 - Las tarjetas completas viven en `docs/tasks/Txx.md`. Las tareas del hito 1 son las primeras que se detallan; el resto va en el índice con una línea de contrato.
 - Ninguna tarea asume trabajo [YO] no hecho.
 - La verificación del agente es un solo comando no interactivo (código de salida 0 = ok), sin navegador ni red.
-
-## Detalla Txx
-Para generar una tarjeta completa, pide `Detalla Txx` al agente. Campos mínimos:
-- Objetivo en una frase y por qué existe.
-- Depende: Txx (o nada).
-- Módulo dueño y archivos que toca (rutas con prefijo `src/`), incluidos los `.md`.
-- Contrato: firma exacta o endpoint, entradas, salidas, errores, invariantes.
-- Leer antes: rutas y secciones exactas.
-- Pruebas de aceptación: ruta del archivo de pruebas y casos.
-- Verificación (agente): un comando no interactivo.
-- Documentación a actualizar: archivos exactos.
-- Revisión [YO]: lo que solo el humano puede comprobar (vacío si no hay).

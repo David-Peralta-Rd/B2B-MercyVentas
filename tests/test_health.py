@@ -1,0 +1,26 @@
+"""Acceptance test: esqueleto andante expone health/ready.
+
+Seam: interfaz HTTP pública de la app (FastAPI). Verifica contrato observable;
+no inspecciona internos.
+"""
+
+from fastapi.testclient import TestClient
+
+from b2b_mercyventas.main import app
+
+
+client = TestClient(app)
+
+
+def test_health_returns_ok() -> None:
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_ready_returns_ready() -> None:
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}

@@ -1,71 +1,66 @@
 # AGENTS.md — B2B-MercyVentas
 
 ## Stack
-<lenguaje, framework, base de datos y versión de cada uno>
+- Python 3.12+ (verificar parche estable), uv, FastAPI, Pydantic v2, SQLAlchemy 2.x, SQLite (caché local), Alembic.
+- Integración: Google Sheets API / gspread (verificar versión estable).
+- ML: scikit-learn (modelo sencillo local). Rust reservado para núcleos CPU-bound con ADR.
+- Calidad: pytest, ruff, mypy. Docker + docker compose (dev/prod local).
 
 ## Comandos
-- Instalar: <comando>
-- Test: <comando>
-- Lint y tipos: <comando>
-- Arquitectura: <comando>
-- Humo de importación: <comando>
-- Rutas: <comando>
-- docs-check: <comando>
-- new-module: <comando>
-- suite: <comando>
-- Migraciones: <comando>
+- Instalar: `uv sync`
+- Test: `uv run pytest -q`
+- Lint y tipos: `uv run ruff check . && uv run mypy src tests tools`
+- Arquitectura: `uv run python tools/check_architecture.py`
+- Humo de importación: `uv run python tools/smoke_import.py`
+- Rutas: `uv run python tools/check_paths.py`
+- docs-check: `uv run python tools/docs_check.py --write`
+- new-module: `uv run nuevo-modulo <nombre>`
+- suite: `uv run python tools/docs_check.py --write && uv run ruff check . && uv run mypy src tests tools && uv run python tools/check_architecture.py && uv run python tools/smoke_import.py && uv run pytest -q`
+- Migraciones: `cd src && uv run alembic upgrade head`
 - Levantar prod: `cd src && docker compose up --build -d`
 - Levantar dev: `cd src && docker compose -f docker-compose.dev.yml up --build`
-- Rust (si aplica): `cargo fmt --check`, `cargo clippy`, `cargo test`
-- Nuevo modulo: `uv run nuevo-modulo <nombre>` (o `python tools/nuevo_modulo.py <nombre>`)
-- Idea a super prompt: `/idea <idea en bruto>` (convierte la idea en un super prompt verificado y la ejecuta ahora)
 
 ## Skills
 - Skills instalados en `.agents/skills/` (espejo en `.opencode/skills/`).
-- `find-skills` viene instalado por defecto para descubrir e instalar más skills.
-- Detalle y convenciones: `docs/SKILLS.md`.
-- Actualizar: `npx skills update`. No edites a mano los `SKILL.md` instalados.
+- `find-skills` para descubrir/instalar skills. Detalle: `docs/SKILLS.md`.
+- Actualizar: `npx skills update`. No edites a mano `SKILL.md` instalados.
 
 ## Estructura
-- `src/`: todo el código y la configuración de ejecución.
-- Módulos por concepto de negocio; interfaz pública en `public.py`/`public.ts`.
-- `kernel/`: paths, settings, registry, errores base, logging, tiempo, ids, paginación.
+- `src/`: código y configuración de ejecución. Módulos por concepto de negocio; interfaz pública en `public.py`.
+- `kernel/`: paths, settings, db, errores, logging, tiempo, ids, paginación. Sin negocio.
 - Dependencias entre módulos: acíclicas, declaradas en `ARCHITECTURE.md`, verificadas por linter.
-- Los documentos de un solo módulo viven junto a su código, nunca en `docs/`.
+- Documentos de un solo módulo viven junto a su código, nunca en `docs/`.
 
 ## Nunca
-- Crear a mano lo que un generador produce; importar algo interno de otro módulo.
-- Consultar tablas de otro módulo; poner lógica de negocio en interface o cli.py.
+- Crear a mano lo que un generador produce; importar interno de otro módulo.
+- Consultar tablas de otro módulo; lógica de negocio en interface o cli.py.
 - Crear `utils/`, `helpers/`, `common/`; componer rutas con strings; leer `os.environ` fuera de `kernel/settings.py`.
 - Usar `sys.path`, `PYTHONPATH` o imports relativos que salgan del módulo.
-- Poner en `docs/` documentos de un solo módulo; editar a mano los bloques autogenerados.
-- Usar `CMD` en un Dockerfile si el entrypoint puede hacerlo; editar un Dockerfile sin revisar su par dev.
+- Poner en `docs/` documentos de un solo módulo; editar a mano bloques autogenerados.
+- Usar `CMD` en Dockerfile si el entrypoint puede hacerlo; editar Dockerfile sin revisar su par dev.
 - Montar volúmenes de código en producción; pinear versiones a mano; usar pre-releases.
 - Añadir dependencias sin que la tarea lo pida; hacer commit o push.
-- Editar `tasks.md` o tarjetas; tocar archivos fuera de los de la tarjeta; modificar pruebas para que pasen.
-- Leer o imprimir lockfiles, `.venv`, `dist` o migraciones autogeneradas.
-- Escribir `unsafe`, `unwrap`, `expect` o `panic` en rutas públicas sin ADR.
-- Poner lógica en el crate de enlace; llamar a la extensión elemento por elemento.
-- Ejecutar `cargo update` o `cargo add` salvo que la tarea lo pida; commitear `target/`.
+- Editar `tasks.md` o tarjetas; tocar archivos fuera de la tarjeta; modificar pruebas para que pasen.
+- Leer/imprimir lockfiles, `.venv`, `dist` o migraciones autogeneradas.
+- Escribir `unsafe`, `unwrap`, `expect`, `panic` en rutas públicas sin ADR.
 - Ejecutar `docker build`, `docker compose up` ni instalaciones salvo que la tarea lo pida.
 - Dejar un proceso en primer plano.
-- Dejar un archivo fuente principal o módulo nuevo/modificado sin su `.md` de documentación viva (ver "Regla de Documentación Viva"); crear un `.md` por función o por cambio menor.
+- Dejar archivo fuente principal/módulo nuevo o modificado sin su `.md` de documentación viva; crear `.md` por función o cambio menor.
 
 ## Regla de Documentación Viva (Obligatoria)
-- **Granularidad:** un `.md` por **archivo fuente principal o módulo**, no por función ni por cambio menor. Funciones públicas complejas se documentan como sección dentro del `.md` de su archivo/módulo. Cambios menores (renombres, ajustes internos, fixes triviales) solo actualizan la sección afectada, sin crear archivos. Usa `docs/templates/unidad.md`, junto al código o en la carpeta del módulo.
-- **Contenido (denso y conciso, máximo 80–120 líneas):** propósito; interfaz pública/contrato (entradas, salidas, errores); dependencias (módulos/servicios/eventos a los que se conecta); invariantes; qué NO hacer al modificar. Prioriza contratos y conexiones sobre prosa; ejemplo mínimo solo si aclara el contrato.
-- **Para ti (el agente):** Cuando vayas a modificar código existente, lee PRIMERO estos `.md` locales en lugar de escanear todo el árbol o abusar de MCPs. Deben bastar para entender la pieza sin releer el código.
+- **Granularidad:** un `.md` por archivo fuente principal o módulo, no por función/cambio menor. Usa `docs/templates/unidad.md`, junto al código.
+- **Contenido (80–120 líneas máx):** propósito; contrato (entradas/salidas/errores); dependencias; invariantes; qué NO hacer al modificar.
+- **Para ti:** antes de modificar, lee PRIMERO los `.md` locales antes de escanear el árbol.
 
 ## Cómo trabajas (modo delegado)
-Trabajas sin supervisión: nadie contesta preguntas mientras corres. Decide con lo que dicen tu tarjeta, el README del módulo y este archivo; si algo no está claro, para y repórtalo.
-
-1. Lee SOLO tu tarjeta `docs/tasks/<ID>.md` y los documentos o secciones que cita. No explores el árbol ni leas SPEC.md entero.
-2. Haz únicamente la tarea que te pidan por ID, solo si es [DELEGAR] y sus dependencias figuran como hechas en `tasks.md`.
-3. Toca SOLO los archivos que lista la tarjeta. Si necesitas otro, para y dilo.
-4. Las pruebas de aceptación de la tarjeta son la especificación. Si no existen o no fallan antes de implementar, para y repórtalo (salvo que tu rol sea escribirlas). Nunca cambies una prueba para que pase.
-5. Escribe un plan de máximo 3 líneas y continúa sin esperar respuesta.
-6. Implementa respetando los límites entre módulos, nombres explícitos y tipos estrictos; rutas y opciones solo desde el kernel. Luego corre la verificación de la tarjeta y los comandos de este archivo. No releas archivos que ya leíste; usa las opciones de salida corta de cada comando.
-7. Antes de cerrar, verifica estructura de módulos, coherencia de Dockerfiles/docker-compose (servicios, redes, volúmenes, entrypoints) y conexiones (humo de importación, URLs/puertos desde el kernel, healthchecks) en **un solo comando encadenado con `&&`** y salida corta (`-q`, `--tb=short`, etc.). Reintenta solo si algo falla: corrige y vuelve a ejecutar únicamente el comando/paso fallido, sin repetir verificaciones que ya pasaron (máximo 3 reintentos). Si persiste, PARA y reporta el comando exacto y su salida.
-8. Por cada archivo fuente principal o módulo nuevo/modificado (no por función ni cambio menor): crea o actualiza su `.md` según "Regla de Documentación Viva" (máximo 80–120 líneas: propósito, contrato, dependencias, invariantes, qué NO hacer). Actualiza también los documentos que la tarjeta lista (README, unidad, STACK o DATA del módulo; Unreleased del CHANGELOG) y corre `docs-check --write`. Al modificar código existente, lee PRIMERO estos `.md` locales en lugar de escanear el árbol o abusar de MCPs.
-9. No hagas commit ni push, no instales dependencias salvo que la tarea lo pida, no edites `tasks.md` ni tarjetas.
-10. Responde en 10 líneas como máximo: ID, archivos cambiados, resultado de cada comando (ok / falla) y dudas o decisiones tomadas. No pegues código ni el diff: lo reviso con git.
+Trabajas sin supervisión. Decide con tarjeta, README del módulo y este archivo; si algo no está claro, para y repórtalo.
+1. Lee SOLO tu tarjeta `docs/tasks/<ID>.md` y docs/secciones citadas.
+2. Haz solo la tarea pedida por ID, [DELEGAR], dependencias hechas en `tasks.md`.
+3. Toca SOLO archivos listados en tarjeta. Si necesitas otro, para y dilo.
+4. Pruebas de aceptación son especificación; si no existen/fallan antes, para y reporta (salvo que tu rol sea escribirlas). No cambies pruebas para que pasen.
+5. Escribe plan de máximo 3 líneas y continúa sin esperar respuesta.
+6. Implementa respetando límites, nombres explícitos, tipos estrictos; rutas/opciones desde kernel. Corre verificación de tarjeta y comandos. No releas; usa salida corta.
+7. Antes de cerrar: verifica estructura, Dockerfiles/compose coherentes, conexiones (humo importación, URLs/puertos desde kernel, healthchecks) en **un solo comando `&&`** con salida corta. Reintenta solo paso fallido (máx 3). Si persiste, PARA y reporta.
+8. Por cada archivo fuente principal/módulo nuevo/modificado: crea/actualiza su `.md` (80-120 líneas). Actualiza docs listados por tarjeta y corre `docs-check --write`. Lee `.md` locales antes de escanear.
+9. No commit/push, no instalar deps salvo pedido, no editar `tasks.md`/tarjetas.
+10. Responde en ≤10 líneas: ID, archivos cambiados, resultado comandos (ok/falla), dudas/decisiones. Sin código ni diff.
