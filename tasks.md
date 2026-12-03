@@ -1,6 +1,6 @@
 # tasks — B2B-MercyVentas
 
-Lanzar: `opencode run --agent builder "Haz la tarea Txx de tasks.md"`
+Lanzar: `claude -p "Haz la tarea Txx de tasks.md"`
 
 Etiquetas: **[YO]** = aprendo o decido yo (diseño, seguridad, base de datos). **[DELEGAR]** = mecánica; la hace el agente y yo reviso el diff.
 Cada tarea: menos de 2 horas, toca un solo módulo y como máximo 3 archivos fuente más sus pruebas y documentos.

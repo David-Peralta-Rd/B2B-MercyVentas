@@ -21,7 +21,7 @@
 - Levantar dev: `cd src && docker compose -f docker-compose.dev.yml up --build`
 
 ## Skills
-- Skills instalados en `.agents/skills/` (espejo en `.opencode/skills/`).
+- Skills instalados en `.agents/skills/` (espejo en `.claude/skills/`).
 - `find-skills` para descubrir/instalar skills. Detalle: `docs/SKILLS.md`.
 - Actualizar: `npx skills update`. No edites a mano `SKILL.md` instalados.
 

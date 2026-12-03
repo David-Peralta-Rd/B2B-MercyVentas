@@ -14,7 +14,7 @@ cd src && docker compose up --build
 Dev: `cd src && docker compose -f docker-compose.dev.yml up --build`
 
 ## Skills
-- Skills instalados en `.agents/skills/` (espejo en `.opencode/skills/`).
+- Skills instalados en `.agents/skills/` (espejo en `.claude/skills/`).
 - `project-architect` lee `REQUIREMENTS.md` y genera el diseño con `/bootstrap`.
 - `find-skills` para descubrir más skills.
 
