@@ -19,6 +19,7 @@
 - Migraciones: `cd src && uv run alembic upgrade head`
 - Levantar prod: `cd src && docker compose up --build -d`
 - Levantar dev: `cd src && docker compose -f docker-compose.dev.yml up --build`
+- Tarea guiada: `/guiada <ID>` (el agente ejecuta, explica y demuestra; el humano decide y confirma)
 
 ## Skills
 - Skills instalados en `.agents/skills/` (espejo en `.claude/skills/`).
@@ -52,10 +53,18 @@
 - **Contenido (80–120 líneas máx):** propósito; contrato (entradas/salidas/errores); dependencias; invariantes; qué NO hacer al modificar.
 - **Para ti:** antes de modificar, lee PRIMERO los `.md` locales antes de escanear el árbol.
 
+## Reparto de trabajo
+El humano orquesta: decide, cuestiona y verifica. El agente ejecuta. Ninguna tarea le pide al humano escribir código ni configuración; solo lo que exige su identidad o sus secretos (login, credenciales).
+- `[DELEGAR]`: modo delegado.
+- `[GUIADA]`: modo guiado, solo en sesión interactiva con `/guiada <ID>`. Si no puedes preguntar, para y repórtalo.
+
+## Cómo trabajas (modo guiado)
+Manda `/guiada`. Valen los límites de este archivo, con dos cambios: paras a esperar al humano en cada punto de control, y puedes levantar servicios o instalar lo que la tarjeta pida si él lo aprueba (deja detenido lo que levantes).
+
 ## Cómo trabajas (modo delegado)
 Trabajas sin supervisión. Decide con tarjeta, README del módulo y este archivo; si algo no está claro, para y repórtalo.
 1. Lee SOLO tu tarjeta `docs/tasks/<ID>.md` y docs/secciones citadas.
-2. Haz solo la tarea pedida por ID, [DELEGAR], dependencias hechas en `tasks.md`.
+2. Haz solo la tarea pedida por ID, [DELEGAR] (las [GUIADA] van por el modo guiado), dependencias hechas en `tasks.md`.
 3. Toca SOLO archivos listados en tarjeta. Si necesitas otro, para y dilo.
 4. Pruebas de aceptación son especificación; si no existen/fallan antes, para y reporta (salvo que tu rol sea escribirlas). No cambies pruebas para que pasen.
 5. Escribe plan de máximo 3 líneas y continúa sin esperar respuesta.

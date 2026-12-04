@@ -1,6 +1,8 @@
 # Changelog — B2B-MercyVentas
 
 ## [Unreleased]
+### Changed
+- Flujo de trabajo: las tareas `[YO]` pasan a `[GUIADA]`, con el comando `/guiada <ID>`.
 
 ### Added
 - Bootstrap de arquitectura: `REQUIREMENTS.md`, `SPEC.md`, ADRs 0001-0003, arquitectura, datos, seguridad, roadmap y tareas.
